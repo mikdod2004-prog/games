@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gioco del Memory</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #2c3e50;
+            margin: 0;
+            font-family: sans-serif;
+            color: white;
+        }
+        #interfaccia-gioco {
+            width: 800px;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        .giocatore-attivo {
+            color: #f1c40f;
+            font-weight: bold;
+        }
+        
+        #messaggio-vittoria {
+            display: none;
+            color: #f1c40f;
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        #playAgainBtn {
+            display: none;
+            margin: 0 auto 20px auto;
+            padding: 10px 20px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        #playAgainBtn:hover {
+            background-color: #27ae60;
+        }
+        
+        .tabellone-memory {
+            width: 800px;
+            height: 640px;
+            display: flex;
+            flex-wrap: wrap;
+        }
+        .carta-memory {
+            width: calc(20% - 10px);
+            height: calc(25% - 10px);
+            margin: 5px;
+            cursor: pointer;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .faccia-davanti, .faccia-dietro {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+        }
+        .faccia-davanti {
+            display: none;
+            background: #ecf0f1;
+        }
+        .faccia-dietro {
+            background: #34495e;
+            color: #ecf0f1;
+        }
+        
+        .carta-memory.girata .faccia-davanti {
+            display: flex;
+        }
+        .carta-memory.girata .faccia-dietro {
+            display: none;
+        }
+
+        .carta-memory[data-icona="ghost"] .faccia-davanti { color: #9b59b6; }
+        .carta-memory[data-icona="dragon"] .faccia-davanti { color: #e74c3c; }
+        .carta-memory[data-icona="robot"] .faccia-davanti { color: #3498db; }
+        .carta-memory[data-icona="bolt"] .faccia-davanti { color: #f1c40f; }
+        .carta-memory[data-icona="cat"] .faccia-davanti { color: #e67e22; }
+        .carta-memory[data-icona="dog"] .faccia-davanti { color: #8e44ad; }
+        .carta-memory[data-icona="crow"] .faccia-davanti { color: #2c3e50; }
+        .carta-memory[data-icona="frog"] .faccia-davanti { color: #2ecc71; }
+        .carta-memory[data-icona="spider"] .faccia-davanti { color: #273c75; }
+        .carta-memory[data-icona="hippo"] .faccia-davanti { color: #e84393; }
+    </style>
+</head>
+<body>
+    <div id="interfaccia-gioco">
+        <div id="interfaccia-giocatore1" class="giocatore-attivo">Giocatore Uno: <span id="punteggio1">0</span></div>
+        <div id="interfaccia-giocatore2">Giocatore Due: <span id="punteggio2">0</span></div>
+    </div>
+
+    <div id="messaggio-vittoria"></div>
+    
+    <button id="playAgainBtn" onclick="resetGame()">Gioca Ancora</button>
+
+    <div class="tabellone-memory">
+        <div class="carta-memory" data-icona="ghost">
+            <i class="fa-solid fa-ghost faccia-davanti"></i>
+            <div class="faccia-dietro"><i class="fa-solid fa-question"></i></div>
+        </div>
+        <div class="carta-memory" data-icona="ghost">
+            <i class="fa-solid fa-ghost faccia-davanti"></i>
+            <div class="faccia-dietro"><i class="fa-solid fa-question"></i></div>
+        </div>
+        
+        <div class="carta-memory" data-icona="dragon">
+            <i class="fa-solid fa-dragon faccia-davanti"></i>
+            <div class="faccia-dietro"><i class="fa-solid fa-question"></i></div>
+        </div>
+        <div class="carta-memory" data-icona="dragon">
+            <i class="fa-solid fa-dragon faccia-davanti"></i>
+            <div class="faccia-dietro"><i class="fa-solid fa-question"></i></div>
+        </div>
+        
+        <div class="carta-memory" data-icona="robot">
+            <i class="fa-solid fa-robot faccia-davanti"></i>
+            <div class="faccia-dietro"><i class="fa-solid fa-question"></i></div>
+        </div>
+        <div class="carta-memory" data-icona="robot">
+            <i class="fa-solid fa-robot faccia-davanti"></i>
+            <div class="faccia-dietro"><i class="fa-solid fa-question"></i></div>
+        </div>
+        
+        <div class="carta-memory" data-icona="bolt">
+            <i class="fa-solid fa-bolt faccia-davanti"></i>
+            <div class="faccia-dietro"><i class="fa-solid fa-question"></i></div>
+        </div>
+        <div class="carta-memory" data-icona="bolt">
+            <i class="fa-solid fa-bolt faccia-davanti"></i>
+            <div class="faccia-dietro"><i class="fa-solid fa-question"></i></div>
+        </div>
+
+        <div class="carta-memory" data-icona="cat">
+            <i class="fa-solid fa-cat faccia-davanti"></i>
+            <div class="faccia-dietro"><i class="fa-solid fa-question"></i></div>
+        </div>
+        <div class="carta-memory" data-icona="cat">
+            <i class="fa-solid fa-cat faccia-davanti"></i>
+            <div class="faccia-dietro"><i class="fa-solid fa-question"></i></div>
+        </div>
+
+        <div class="carta-memory" data-icona="dog">
+            <i class="fa-solid fa-dog faccia-davanti"></i>
+            <div class="faccia-dietro"><i class="fa-solid fa-question"></i></div>
+        </div>
+        <div class="carta-memory" data-icona="dog">
+            <i class="fa-solid fa-dog faccia-davanti"></i>
+            <div class="faccia-dietro"><i class="fa-solid fa-question"></i></div>
+        </div>
+
+        <div class="carta-memory" data-icona="crow">
+            <i class="fa-solid fa-crow faccia-davanti"></i>
+            <div class="faccia-dietro"><i class="fa-solid fa-question"></i></div>
+        </div>
+        <div class="carta-memory" data-icona="crow">
+            <i class="fa-solid fa-crow faccia-davanti"></i>
+            <div class="faccia-dietro"><i class="fa-solid fa-question"></i></div>
+        </div>
+
+        <div class="carta-memory" data-icona="frog">
+            <i class="fa-solid fa-frog faccia-davanti"></i>
+            <div class="faccia-dietro"><i class="fa-solid fa-question"></i></div>
+        </div>
+        <div class="carta-memory" data-icona="frog">
+            <i class="fa-solid fa-frog faccia-davanti"></i>
+            <div class="faccia-dietro"><i class="fa-solid fa-question"></i></div>
+        </div>
+
+        <div class="carta-memory" data-icona="spider">
+            <i class="fa-solid fa-spider faccia-davanti"></i>
+            <div class="faccia-dietro"><i class="fa-solid fa-question"></i></div>
+        </div>
+        <div class="carta-memory" data-icona="spider">
+            <i class="fa-solid fa-spider faccia-davanti"></i>
+            <div class="faccia-dietro"><i class="fa-solid fa-question"></i></div>
+        </div>
+
+        <div class="carta-memory" data-icona="hippo">
+            <i class="fa-solid fa-hippo faccia-davanti"></i>
+            <div class="faccia-dietro"><i class="fa-solid fa-question"></i></div>
+        </div>
+        <div class="carta-memory" data-icona="hippo">
+            <i class="fa-solid fa-hippo faccia-davanti"></i>
+            <div class="faccia-dietro"><i class="fa-solid fa-question"></i></div>
+        </div>
+    </div>
+
+    <script>
+        const carte = document.querySelectorAll('.carta-memory');
+
+        let cartaGirata = false;
+        let tabelloneBloccato = false;
+        let primaCarta, secondaCarta;
+        
+        let giocatoreAttuale = 1;
+        let punteggi = { 1: 0, 2: 0 };
+        let coppieTrovate = 0;
+        const coppieTotali = 10;
+
+        function giraCarta() {
+            if (tabelloneBloccato) return;
+            if (this === primaCarta) return;
+
+            this.classList.add('girata');
+
+            if (!cartaGirata) {
+                cartaGirata = true;
+                primaCarta = this;
+                return;
+            }
+
+            secondaCarta = this;
+            controllaCorrispondenza();
+        }
+
+        function controllaCorrispondenza() {
+            let corrispondono = primaCarta.dataset.icona === secondaCarta.dataset.icona;
+            
+            if (corrispondono) {
+                punteggi[giocatoreAttuale]++;
+                document.getElementById(`punteggio${giocatoreAttuale}`).innerText = punteggi[giocatoreAttuale];
+                coppieTrovate++;
+                disabilitaCarte();
+                
+                if (coppieTrovate === coppieTotali) {
+                    setTimeout(dichiaraVincitore, 500);
+                }
+            } else {
+                rigiraCarte();
+            }
+        }
+
+        function disabilitaCarte() {
+            primaCarta.removeEventListener('click', giraCarta);
+            secondaCarta.removeEventListener('click', giraCarta);
+            reimpostaTabellone();
+        }
+
+        function rigiraCarte() {
+            tabelloneBloccato = true;
+            setTimeout(() => {
+                primaCarta.classList.remove('girata');
+                secondaCarta.classList.remove('girata');
+                cambiaTurno();
+                reimpostaTabellone();
+            }, 1000);
+        }
+        
+        function cambiaTurno() {
+            document.getElementById(`interfaccia-giocatore${giocatoreAttuale}`).classList.remove('giocatore-attivo');
+            giocatoreAttuale = giocatoreAttuale === 1 ? 2 : 1;
+            document.getElementById(`interfaccia-giocatore${giocatoreAttuale}`).classList.add('giocatore-attivo');
+        }
+        
+        function dichiaraVincitore() {
+            const messaggio = document.getElementById('messaggio-vittoria');
+            messaggio.style.display = 'block';
+            
+            if (punteggi[1] > punteggi[2]) {
+                messaggio.innerText = "Giocatore Uno ha vinto!";
+            } else if (punteggi[2] > punteggi[1]) {
+                messaggio.innerText = "Giocatore Due ha vinto!";
+            } else {
+                messaggio.innerText = "Pareggio!";
+            }
+            
+            document.getElementById('playAgainBtn').style.display = 'block';
+        }
+
+        function reimpostaTabellone() {
+            [cartaGirata, tabelloneBloccato] = [false, false];
+            [primaCarta, secondaCarta] = [null, null];
+        }
+
+        function resetGame() {
+            punteggi = { 1: 0, 2: 0 };
+            document.getElementById('punteggio1').innerText = '0';
+            document.getElementById('punteggio2').innerText = '0';
+            
+            document.getElementById(`interfaccia-giocatore${giocatoreAttuale}`).classList.remove('giocatore-attivo');
+            giocatoreAttuale = 1;
+            document.getElementById('interfaccia-giocatore1').classList.add('giocatore-attivo');
+            
+            coppieTrovate = 0;
+            document.getElementById('messaggio-vittoria').style.display = 'none';
+            document.getElementById('playAgainBtn').style.display = 'none';
+            
+            carte.forEach(carta => {
+                carta.classList.remove('girata');
+                carta.addEventListener('click', giraCarta);
+            });
+            
+            reimpostaTabellone();
+            
+            setTimeout(() => {
+                carte.forEach(carta => {
+                    let randomPos = Math.floor(Math.random() * 20);
+                    carta.style.order = randomPos;
+                });
+            }, 400);
+        }
+
+        (function mescola() {
+            carte.forEach(carta => {
+                let posizioneCasuale = Math.floor(Math.random() * 20);
+                carta.style.order = posizioneCasuale;
+            });
+        })();
+
+        carte.forEach(carta => carta.addEventListener('click', giraCarta));
+    </script>
+</body>
+</html>
