@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>L'Impiccato</title>
+<style>
+body {
+    background-color: #2c3e50;
+    color: #ecf0f1;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.game-container {
+    background-color: #34495e;
+    padding: 30px 40px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    text-align: center;
+    max-width: 500px;
+    width: 100%;
+}
+
+h1 {
+    margin-top: 0;
+    font-size: 2.2em;
+    letter-spacing: 2px;
+}
+
+canvas {
+    background-color: #233140;
+    border-radius: 10px;
+    border: 2px solid #7f8c8d;
+    margin-bottom: 20px;
+}
+
+#wordDisplay {
+    font-size: 2.5em;
+    letter-spacing: 12px;
+    margin: 20px 0;
+    font-weight: bold;
+    min-height: 50px;
+}
+
+#statusText {
+    font-size: 1.2em;
+    margin-bottom: 20px;
+    min-height: 24px;
+    font-weight: bold;
+}
+
+.keyboard {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 25px;
+}
+
+.key {
+    background-color: #1abc9c;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 15px;
+    font-size: 1.2em;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+.key:hover:not(:disabled) {
+    background-color: #16a085;
+    transform: scale(1.08);
+}
+
+.key:disabled {
+    background-color: #7f8c8d;
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+#restartButton {
+    background-color: #e74c3c;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    font-size: 1.1em;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.3s;
+}
+
+#restartButton:hover {
+    background-color: #c0392b;
+}
+</style>
+</head>
+<body>
+
+<div class="game-container">
+    <h1>L'IMPICCATO</h1>
+    <canvas id="hangmanCanvas" width="220" height="250"></canvas>
+    <div id="wordDisplay"></div>
+    <div id="statusText"></div>
+    <div class="keyboard" id="keyboard"></div>
+    <button id="restartButton">Gioca di nuovo</button>
+</div>
+
+<script>
+const parole = [
+    "ALBERO", "FINESTRA", "MACCHINA", "BICICLETTA", "MONTAGNA", 
+    "FIUME", "PALLONE", "GELATO", "BOTTIGLIA", "GIORNALE", 
+    "SCARPA", "TELEFONO", "OROLOGIO", "CANE", "GATTO", 
+    "CASTELLO", "PIZZA", "TAVOLO", "LAMPADA", "ZAINO"
+];
+
+let parolaScelta = "";
+let lettereIndovinate = [];
+let errori = 0;
+const maxErrori = 6;
+let giocoFinito = false;
+
+const wordDisplay = document.getElementById("wordDisplay");
+const keyboard = document.getElementById("keyboard");
+const statusText = document.getElementById("statusText");
+const restartButton = document.getElementById("restartButton");
+const canvas = document.getElementById("hangmanCanvas");
+const ctx = canvas.getContext("2d");
+
+restartButton.addEventListener("click", iniziaGioco);
+
+iniziaGioco();
+
+function iniziaGioco() {
+    parolaScelta = parole[Math.floor(Math.random() * parole.length)];
+    lettereIndovinate = [];
+    errori = 0;
+    giocoFinito = false;
+    statusText.textContent = "";
+    statusText.style.color = "#ecf0f1";
+    
+    disegnaImpalcatura();
+    creaTastiera();
+    aggiornaParola();
+}
+
+function creaTastiera() {
+    keyboard.innerHTML = "";
+    for (let i = 65; i <= 90; i++) {
+        const lettera = String.fromCharCode(i);
+        const btn = document.createElement("button");
+        btn.textContent = lettera;
+        btn.classList.add("key");
+        btn.addEventListener("click", () => gestisciClickLettera(lettera, btn));
+        keyboard.appendChild(btn);
+    }
+}
+
+function gestisciClickLettera(lettera, btn) {
+    if (giocoFinito) return;
+    
+    btn.disabled = true;
+
+    if (parolaScelta.includes(lettera)) {
+        lettereIndovinate.push(lettera);
+        aggiornaParola();
+        controllaVittoria();
+    } else {
+        errori++;
+        disegnaParteImpiccato(errori);
+        controllaSconfitta();
+    }
+}
+
+function aggiornaParola() {
+    let display = parolaScelta.split("").map(l => lettereIndovinate.includes(l) ? l : "_").join("");
+    wordDisplay.textContent = display;
+}
+
+function controllaVittoria() {
+    const vittoria = parolaScelta.split("").every(l => lettereIndovinate.includes(l));
+    if (vittoria) {
+        statusText.textContent = "Complimenti, hai vinto!";
+        statusText.style.color = "#2ecc71";
+        disabilitaTastiera();
+        giocoFinito = true;
+    }
+}
+
+function controllaSconfitta() {
+    if (errori >= maxErrori) {
+        statusText.textContent = "Hai perso! La parola era: " + parolaScelta;
+        statusText.style.color = "#e74c3c";
+        disabilitaTastiera();
+        wordDisplay.textContent = parolaScelta; 
+        giocoFinito = true;
+    }
+}
+
+function disabilitaTastiera() {
+    const tasti = document.querySelectorAll(".key");
+    tasti.forEach(tasto => tasto.disabled = true);
+}
+
+function disegnaImpalcatura() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#ecf0f1";
+    ctx.lineCap = "round";
+    
+    ctx.beginPath(); ctx.moveTo(30, 230); ctx.lineTo(130, 230); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(80, 230); ctx.lineTo(80, 20); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(80, 20); ctx.lineTo(160, 20); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(160, 20); ctx.lineTo(160, 50); ctx.stroke();
+}
+
+function disegnaParteImpiccato(parte) {
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#ecf0f1";
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    
+    switch(parte) {
+        case 1:
+            ctx.arc(160, 70, 20, 0, Math.PI * 2);
+            break;
+        case 2:
+            ctx.moveTo(160, 90);
+            ctx.lineTo(160, 150);
+            break;
+        case 3:
+            ctx.moveTo(160, 110);
+            ctx.lineTo(130, 140);
+            break;
+        case 4:
+            ctx.moveTo(160, 110);
+            ctx.lineTo(190, 140);
+            break;
+        case 5:
+            ctx.moveTo(160, 150);
+            ctx.lineTo(130, 200);
+            break;
+        case 6:
+            ctx.moveTo(160, 150);
+            ctx.lineTo(190, 200);
+            break;
+    }
+    ctx.stroke();
+}
+</script>
+</body>
+</html>

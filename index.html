@@ -1,108 +1,123 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Giochi</title>
-<style>
-body {
-    font-family: Arial, sans-serif;
-    background-color: #2c3e50;
-    color: white;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    margin: 0;
-}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giochi</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #2c3e50;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
 
-.menu-container {
-    background-color: #34495e;
-    padding: 40px;
-    border-radius: 10px;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-    text-align: center;
-    width: 80%;
-    max-width: 1000px;
-}
+        .menu-container {
+            background-color: #34495e;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            width: 80%;
+            max-width: 1000px;
+        }
 
-.menu-container h1 {
-    margin-top: 0;
-}
+        .menu-container h1 {
+            margin-top: 0;
+        }
 
-.game-list {
-    list-style-type: none;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 30px;
-    justify-content: center;
-    margin-top: 40px;
-}
+        .game-list {
+            list-style-type: none;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            margin-top: 40px;
+        }
 
-.game-list li {
-    width: 280px; 
-}
+        .game-list li {
+            width: 280px;
+        }
 
-.game-card {
-    display: block;
-    background-color: #3498db;
-    padding: 15px; 
-    border-radius: 10px; 
-    text-decoration: none;
-    color: white;
-    text-align: center;
-    box-shadow: 0 6px 12px rgba(0,0,0,0.2);
-    transition: transform 0.3s, background-color 0.3s;
-}
+        .game-card {
+            display: block;
+            background-color: #3498db;
+            padding: 15px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: white;
+            text-align: center;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s, background-color 0.3s;
+        }
 
-.game-card:hover {
-    transform: scale(1.05); 
-    background-color: #2980b9;
-}
+        .game-card:hover {
+            transform: scale(1.05);
+            background-color: #2980b9;
+        }
 
-.game-card img {
-    width: 100%;
-    height: 120px; 
-    object-fit: cover; 
-    background-color: white; 
-    display: block;
-}
+        .game-card img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            background-color: white;
+            display: block;
+        }
 
-.game-title {
-    margin-top: 15px;
-    font-weight: bold;
-    font-size: 24px; 
-}
-</style>
+        .game-title {
+            margin-top: 15px;
+            font-weight: bold;
+            font-size: 24px;
+        }
+    </style>
 </head>
+
 <body>
 
-<div class="menu-container">
-    <h1>I miei giochi</h1>
-    <p>Seleziona un gioco da giocare:</p>
-    
-    <ul class="game-list">
-        <li>
-            <a href="memory.html" class="game-card">
-                <img src="memory.png" alt="Memory Game">
-                <div class="game-title">memory</div>
-            </a>
-        </li>
-        <li>
-            <a href="tris.html" class="game-card">
-                <img src="tris.jpg" alt="Tic-Tac-Toe">
-                <div class="game-title">tris</div>
-            </a>
-        </li>
-        <li>
-            <a href="snake.html" class="game-card">
-                <img src="snake.png" alt="Snake">
-                <div class="game-title">classico snake</div>
-            </a>
-        </li>
-    </ul>
-</div>
+    <div class="menu-container">
+        <h1>I miei giochi</h1>
+        <p>Seleziona un gioco da giocare:</p>
+
+        <ul class="game-list">
+            <li>
+                <a href="memory.html" class="game-card">
+                    <img src="memory.png" alt="Memory Game">
+                    <div class="game-title">memory</div>
+                </a>
+            </li>
+            <li>
+                <a href="tris.html" class="game-card">
+                    <img src="tris.jpg" alt="Tic-Tac-Toe">
+                    <div class="game-title">tris</div>
+                </a>
+            </li>
+            <li>
+                <a href="snake.html" class="game-card">
+                    <img src="snake.png" alt="Snake">
+                    <div class="game-title">classico snake</div>
+                </a>
+            </li>
+            <li>
+                <a href="sassoCartaForbice.html" class="game-card">
+                    <img src="SassoCartaForbice.jpg" alt="Sasso Carta Forbice">
+                    <div class="game-title">sasso carta forbice</div>
+                </a>
+            </li>
+            <li>
+                <a href="impiccato.html" class="game-card">
+                    <img src="impiccato.jpg" alt="L'Impiccato">
+                    <div class="game-title">l'impiccato</div>
+                </a>
+            </li>
+        </ul>
+    </div>
 
 </body>
+
 </html>
